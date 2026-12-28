@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/svg+xml" href="./icons/corinthians.svg"/>
 <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
-<title>Corinthians — Teu passado é uma bandeira, teu presente é uma lição — V61.3 Correções</title>
+<title>Corinthians — Teu passado é uma bandeira, teu presente é uma lição — V61.4 Camisa</title>
 <style>
 :root{--ink:#f5f1e8;--gold:#d7ad58;--gold2:#e8c36f;--red:#c72b32;--panel:rgba(13,16,20,.92);--line:rgba(200,166,91,.55)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -3052,7 +3052,9 @@ function buildPeople(){CUR='buildPeople';
    basquete com armador, alas e pivôs; futsal com goleiro junto à trave,
    fixo, alas e pivô. Os genéricos do Corinthians ocupam as posições nos
    anos em que o nomeado da posição não está ativo; o adversário veste
-   grená, sem escudo. Cada atleta só existe na sua modalidade. */
+   o alvinegro oposto ao do Corinthians, sem escudo (V61.4: nada de
+   camisa listrada de vermelho, que nunca existiu no clube).
+   Cada atleta só existe na sua modalidade. */
 function gymAthlete(off,win,modality,opponent=false){
   const d={name:'',gender:'male',modality,win,opponent,kit:opponent?'black':null,
     skin:pick([C.skin1,C.skin2,C.skin3,C.skin4]),
@@ -3282,7 +3284,16 @@ function eraKit(y,a){
   const b={shirt:'#f2eee4',stripe:null,pattern:null,collar:'#1c1f24',crest,
     sleeve:0xf2eee4,shorts:0x24272c,socks:0xf2eee4,numbers:y>=1946,message:''};
   if(mod==='natação')return {...b,shirt:'#24272c',sleeve:0x24272c,shorts:0x24272c,numbers:false};
-  if(d.opponent)return {...b,shirt:'#7a1f24',stripe:'#f2eee4',sleeve:0x7a1f24,shorts:0x2c3138,crest:0,numbers:true};
+  if(d.opponent&&(mod==='basquete'||mod==='futsal')){
+    /* V61.4: adversário genérico do ginásio veste o alvinegro oposto ao
+       do Corinthians, sem escudo — nunca listrado de vermelho */
+    if(mod==='futsal')return {...b,shirt:'#f2eee4',stripe:'#1c1f24',pattern:'pinstripe',sleeve:0xf2eee4,crest:0,numbers:true};
+    return y>=2016?{...b,shirt:'#f2eee4',sleeve:0xf2eee4,crest:0,numbers:true}
+                  :{...b,shirt:'#24272c',stripe:'#f2eee4',pattern:'pinstripe',collar:'#f2eee4',sleeve:0x24272c,shorts:0xf2eee4,socks:0x24272c,crest:0,numbers:true};
+  }
+  /* V61.4: nas cenas esportivas o antigo “adversário” genérico veste o
+     uniforme de época do time — branco, ou listrado de preto quando os
+     demais estão com ele (1977, Brabas) — como Paulo mandou */
   if(mod==='basquete')return {...b,shirt:y>=2016?'#24272c':'#f2eee4',sleeve:y>=2016?0x24272c:0xf2eee4,numbers:true};
   if(mod==='futsal')return {...b,shirt:'#24272c',stripe:'#f2eee4',pattern:'pinstripe',sleeve:0x24272c,numbers:true};
   if(female){ /* Brabas: preto alvinegro desde a retomada de 2016 */
