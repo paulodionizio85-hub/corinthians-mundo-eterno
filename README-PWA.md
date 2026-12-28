@@ -1,29 +1,16 @@
-# Corinthians Mundo Eterno — PWA V61.3
+# Corinthians Mundo Eterno — PWA V61.3 corrigido
 
-Este pacote já contém o `index.html` consolidado com os metadados de instalação e o registro do Service Worker.
+Substitua os arquivos do repositório pelos arquivos deste pacote, mantendo a estrutura:
 
-## Publicação no GitHub Pages
-
-Envie/substitua os arquivos mantendo esta estrutura na raiz da branch `main`:
-
-- `index.html`
-- `manifest.webmanifest`
-- `sw.js`
+- `index.html` (raiz)
+- `manifest.webmanifest` (raiz)
+- `sw.js` (raiz)
 - `icons/corinthians.svg`
 - `icons/icon-192.png`
 - `icons/icon-512.png`
 
-Não renomeie `index.html`: o GitHub Pages usa esse nome como página inicial.
+O `index.html` foi reconstruído a partir do arquivo V61.3 original enviado na conversa. A declaração original `meta viewport` foi preservada literalmente; os metadados PWA foram inseridos depois dela e o registro do Service Worker foi inserido antes de `</body>`.
 
-## Instalação
+Após o commit, aguarde o workflow `pages build and deployment` terminar com sucesso. Abra o site no Chrome atualizado. Se já tiver visitado versões anteriores, use Configurações > Configurações do site > Armazenamento > Limpar dados para este domínio, feche todas as abas do site e abra novamente.
 
-Depois que o GitHub Pages concluir a publicação:
-1. Abra `https://paulodionizio85-hub.github.io/corinthians-mundo-eterno/` no Chrome.
-2. Atualize a página. Se necessário, feche a aba e abra novamente.
-3. Abra o menu ⋮ do Chrome e procure **Instalar app** ou **Adicionar à tela inicial**.
-
-Se o site já tiver sido aberto antes, pode ser necessário limpar os dados/cache do site ou aguardar a atualização do Service Worker.
-
-## Limite importante
-
-A instalação cria uma experiência em tela independente, como aplicativo. O mundo 3D ainda carrega bibliotecas externas (CDN), então a experiência completa continua exigindo internet. O cache do Service Worker cobre a estrutura local, não transforma o projeto em um app 3D totalmente offline.
+O PWA abre em modo standalone. A experiência 3D continua dependendo da internet para carregar bibliotecas externas por CDN; este pacote não promete uso 3D integral offline.

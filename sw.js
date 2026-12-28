@@ -1,8 +1,14 @@
 /* Corinthians Mundo Eterno — PWA shell.
-   O mundo 3D usa bibliotecas externas e ainda exige conexão com a internet. */
-const CACHE_NAME = "corinthians-mundo-eterno-v61-3-pwa-v2";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest",
-               "./icons/icon-192.png", "./icons/icon-512.png", "./icons/corinthians.svg"];
+   Cacheia apenas o shell local. O mundo 3D e suas bibliotecas CDN continuam exigindo internet. */
+const CACHE_NAME = "corinthians-mundo-eterno-v61-3-pwa-v3";
+const SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/corinthians.svg"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -11,40 +17,47 @@ self.addEventListener("install", event => {
     await self.skipWaiting();
   })());
 });
+
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k.startsWith("corinthians-mundo-eterno-") && k !== CACHE_NAME).map(k => caches.delete(k)));
+    await Promise.all(
+      keys.filter(key => key.startsWith("corinthians-mundo-eterno-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+    );
     await self.clients.claim();
   })());
 });
+
 self.addEventListener("fetch", event => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (req.mode === "navigate") {
+
+  if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        const response = await fetch(req);
-        if (response && response.ok) (await caches.open(CACHE_NAME)).put("./index.html", response.clone());
-        return response;
+        return await fetch(request);
       } catch {
         return (await caches.match("./index.html")) ||
           new Response("Sem conexão. Conecte-se à internet para abrir o Corinthians Mundo Eterno.", {
-            status:503, headers:{"Content-Type":"text/plain; charset=utf-8"}
+            status: 503,
+            headers: {"Content-Type": "text/plain; charset=utf-8"}
           });
       }
     })());
     return;
   }
+
   event.respondWith((async () => {
-    const cached = await caches.match(req);
+    const cached = await caches.match(request);
     if (cached) return cached;
     try {
-      const response = await fetch(req);
-      if (response && response.ok && response.type === "basic") (await caches.open(CACHE_NAME)).put(req, response.clone());
-      return response;
-    } catch { return new Response("", {status:504, statusText:"Gateway Timeout"}); }
+      return await fetch(request);
+    } catch {
+      return new Response("", {status: 504, statusText: "Gateway Timeout"});
+    }
   })());
 });
