@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+\1
+<meta name="theme-color" content="#0c0e11"/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<link rel="icon" type="image/svg+xml" href="./icons/corinthians.svg"/>
+<link rel="apple-touch-icon" href="./icons/icon-192.png"/>
 <title>Corinthians — Teu passado é uma bandeira, teu presente é uma lição — V61.3 Correções</title>
 <style>
 :root{--ink:#f5f1e8;--gold:#d7ad58;--gold2:#e8c36f;--red:#c72b32;--panel:rgba(13,16,20,.92);--line:rgba(200,166,91,.55)}
@@ -9484,6 +9488,16 @@ window.__corinthians.toggleDiag=toggleDiag;
 build();
 animate();
 </script>
+<script>
+/* Registro do PWA — o escopo relativo preserva o funcionamento no GitHub Pages. */
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" })
+      .catch((error) => console.warn("Service Worker não registrado:", error));
+  });
+}
+</script>
+
 </body>
 </html>
 
