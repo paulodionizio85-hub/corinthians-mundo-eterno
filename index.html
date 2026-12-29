@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/svg+xml" href="./icons/corinthians.svg"/>
 <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
-<title>Corinthians — Teu passado é uma bandeira, teu presente é uma lição — V61.4 Camisa</title>
+<title>Corinthians — Teu passado é uma bandeira, teu presente é uma lição — V61.5 Arena</title>
 <style>
 :root{--ink:#f5f1e8;--gold:#d7ad58;--gold2:#e8c36f;--red:#c72b32;--panel:rgba(13,16,20,.92);--line:rgba(200,166,91,.55)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1308,7 +1308,7 @@ const EVENTS=[
  {year:2009,title:'A terceira Copa do Brasil',place:'pacaembu',text:'Em 2009, com Ronaldo Fenômeno, o Corinthians conquista sua terceira Copa do Brasil, na decisão contra o Internacional. O título completa uma temporada que também teve o Paulista invicto.'},
  {year:2011,title:'O quinto Brasileiro',place:'pacaembu',text:'O Corinthians conquista o quinto Campeonato Brasileiro em 2011, sob comando de Tite. A campanha tem como pilares Júlio César, Chicão, Ralf, Paulinho, Alex, Danilo e Liedson.'},
  {year:2015,title:'O hexacampeonato brasileiro',place:'arena',text:'Com Tite, o Corinthians conquista o sexto Campeonato Brasileiro em 2015. Renato Augusto, Jadson, Elias, Gil, Cássio e companhia formam uma equipe de grande regularidade.'},
- {year:2025,title:'A quarta Copa do Brasil',place:'arena',text:'Em 2025, o Corinthians conquista sua quarta Copa do Brasil, ampliando a galeria nacional. Este marco integra a contagem histórica dos quatro títulos do torneio.'},
+ {year:2025,title:'A quarta Copa do Brasil',place:'maracana',text:'Em 2025, o Corinthians conquista sua quarta Copa do Brasil, ampliando a galeria nacional. Este marco integra a contagem histórica dos quatro títulos do torneio.'},
  {year:2000,title:'O primeiro Mundial',place:'maracana',text:'Primeiro Mundial de Clubes da FIFA: final contra o Vasco, no Maracanã, 0 a 0 e vitória nos pênaltis, com defesa de Dida. Rincón levanta a taça.'},
  {year:2005,title:'O tetracampeonato e a era MSI',place:'pacaembu',text:'Com a parceria MSI, o Corinthians montou um elenco estrelado, com Carlos Tévez e Javier Mascherano, além de Nilmar, Roger, Carlos Alberto, Gustavo Nery, Marcelo Mattos, Rosinei e o goleiro Fábio Costa. Sob o comando de Antônio Lopes, conquistou o quarto Campeonato Brasileiro. Tévez foi o grande protagonista e recebeu os prêmios individuais de destaque da competição. A campanha também ficou marcada pela polêmica anulação de partidas após o escândalo de arbitragem.'},
  {year:2007,title:'A queda',place:'queda',text:'O rebaixamento à Série B, após a crise da era MSI. Capítulo doloroso, representado sem festa e sem ser escondido.'},
@@ -1318,7 +1318,7 @@ const EVENTS=[
  {year:2014,title:'A nova casa',place:'arena',text:'A Arena Corinthians é inaugurada em Itaquera e recebe a abertura da Copa do Mundo de 2014, Brasil e Croácia.'},
  {year:2015,title:'O hexa',place:'arena',text:'O time de Tite, Renato Augusto e Jadson encanta o país e conquista o hexacampeonato brasileiro.'},
  {year:2017,title:'O hepta',place:'arena',text:'Com Jô artilheiro, o Corinthians conquista Paulista e Brasileiro em 2017: heptacampeão nacional.'},
- {year:2025,title:'Paulista e Copa do Brasil',place:'arena',text:'Em 2025 o Corinthians voltou a levantar taças: o 31º Paulista, contra o Palmeiras na Arena, com pênalti defendido por Hugo Souza; e a quarta Copa do Brasil, vencendo o Vasco por 2 a 1 no Maracanã, gols de Yuri Alberto e Memphis Depay, com Dorival Júnior.'},
+ {year:2025,title:'Paulista e Copa do Brasil',place:'maracana',text:'Em 2025 o Corinthians voltou a levantar taças: o 31º Paulista, contra o Palmeiras na Arena, com pênalti defendido por Hugo Souza; e a quarta Copa do Brasil, vencendo o Vasco por 2 a 1 no Maracanã, gols de Yuri Alberto e Memphis Depay, com Dorival Júnior.'},
  {year:2026,title:'Supercopa em Brasília',place:'arena',text:'Em 1º de fevereiro de 2026, no Mané Garrincha, o Corinthians venceu o Flamengo por 2 a 0 — gols de Gabriel Paulista e Yuri Alberto — e conquistou a Supercopa Rei, seu segundo título da competição, 35 anos depois do primeiro.'}
 ];
 /* FICHAS DAS CONQUISTAS NACIONAIS — campanha, protagonistas e comando técnico.
@@ -1336,6 +1336,17 @@ const HONOR_DETAILS={
  '2017':{competition:'Campeonato Brasileiro · 7º título',campaign:'A equipe comandada por Fábio Carille conquistou o Paulista e o Brasileiro no mesmo ano. Jô foi um dos protagonistas ofensivos, em um time marcado pela organização defensiva e força coletiva.',coach:'carille',players:['jo'],place:'arena'},
  '2025':{competition:'Copa do Brasil · 4º título',campaign:'Na final contra o Vasco, o Corinthians venceu por 2 a 1 no Maracanã, com gols de Yuri Alberto e Memphis Depay, e confirmou a quarta Copa do Brasil de sua história.',coach:'dorival',players:[],place:'maracana'}
 };
+/* estádio da decisão do troféu, se existe no mundo (V61.5) */
+function trophyVenue(tr){
+  const p=String(tr.place||'');
+  if(/Maracanã/.test(p))return placeById.maracana;
+  if(/Morumbi/.test(p))return placeById.morumbi;
+  if(/Pacaembu/.test(p))return placeById.pacaembu;
+  if(/Yokohama/.test(p))return placeById.japao;
+  if(/Arena Corinthians|Neo Química Arena/.test(p)&&!/Fazendinha/.test(p))return placeById.arena;
+  if(/Fazendinha|Parque São Jorge/.test(p))return placeById.parque;
+  return null;
+}
 function honorKeyFor(ev){
  const t=ev.title.toLowerCase();
  if(ev.year===1990)return '1990'; if(ev.year===1995&&t.includes('copa'))return '1995';
@@ -1608,6 +1619,10 @@ function arenaBowl(group,{cx,cz}){
     /* laje branca plana enorme sobre o lado (foto real da Arena) */
     b.box(cx+sg*(XW-3.2),roofY+.55,cz,12.2,.6,2*ZW+1.8,0xf4f1ea);
     b.box(cx+sg*(XW-3.2),roofY+.9,cz,12.2,.12,2*ZW+1.8,0xfbf9f4);
+    /* V61.5: juntas dos painéis da laje e arremate interno, como na foto aérea */
+    for(let i=0;i<=9;i++)b.box(cx+sg*(XW-3.2),roofY+1.35,cz-ZW+.2+i*bay,12.2,.03,.09,0xd9d3c5);
+    b.box(cx+sg*(XW-3.2),roofY+1.35,cz,.09,.03,2*ZW+1.8,0xd9d3c5);
+    b.box(cx+sg*(XW-9.25),roofY+.5,cz,.35,.8,2*ZW+1.8,0xe4ded0);
     for(let i=0;i<=9;i++){
       const zz=cz-ZW+.2+i*bay;
       b.box(xm,roofY-.9,zz,wL,.12,.12,dark); b.box(xm,roofY,zz,wL,.12,.12,dark);
@@ -1635,15 +1650,39 @@ function arenaBowl(group,{cx,cz}){
   for(let i=0;i<7;i++)b.box(cx+(XW+4.5),0,cz-15+i*5,.12,10.1,.35,0xdcd6c8);
   const crest=crestMesh(1.9); crest.position.set(cx+XW+4.62,6.4,cz-8); crest.rotation.y=Math.PI/2; group.add(crest);
   const eastName=bannerMesh('neo química arena',11,1.7,'#f7f4ec','#14171c','#f7f4ec');
-  eastName.position.set(cx+XW+4.62,3.4,cz-8); eastName.rotation.y=Math.PI/2; era(eastName,2020,2026,'pop');
-  /* nome sobre as lajes: Arena Corinthians 2014–19, neo química arena 2020+ */
+  eastName.position.set(cx+XW+4.62,3.4,cz-8); eastName.rotation.y=Math.PI/2;
+  eastName.userData.keepVisible=true; era(eastName,2020,2026,'pop');
+  /* nome sobre as lajes (V61.5): letreiro de arquitetura, não plaquinha —
+     keepVisible para o “ocultar placas” não apagar o nome do teto.
+     2014–19 ARENA CORINTHIANS; 2020+ “neo/química/arena›” empilhado em
+     minúsculas nas duas lajes, uma invertida, como na foto aérea. */
+  const roofName=()=>{
+    const c=document.createElement('canvas'); c.width=c.height=640;
+    const x=c.getContext('2d'); /* fundo transparente: nome pintado na laje */
+    x.fillStyle='#14171c'; x.textAlign='left'; x.textBaseline='alphabetic';
+    x.font='700 146px Arial, sans-serif';
+    x.fillText('neo',58,190); x.fillText('química',58,356);
+    x.font='700 134px Arial, sans-serif';
+    x.fillText('arena',58,514);
+    x.font='700 110px Arial, sans-serif'; x.fillText('›',452,514);
+    const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+    const g=new THREE.PlaneGeometry(9.4,9.4); g.rotateX(-Math.PI/2);
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:true}));
+    m.castShadow=false; m.receiveShadow=false; m.renderOrder=5;
+    m.userData.keepVisible=true; return m;
+  };
   for(const sg of[-1,1]){
-    const old=bannerMesh('ARENA CORINTHIANS',11,4,'#fbf9f4','#14171c','#fbf9f4');
-    old.position.set(cx+sg*(XW-3.2),roofY+1.45,cz); old.castShadow=false; old.renderOrder=5; old.rotation.x=-Math.PI/2;
-    old.material=new THREE.MeshBasicMaterial({map:old.material.map,side:THREE.DoubleSide}); era(old,2014,2019,'pop');
-    const neo=bannerMesh('neo química arena',11,4,'#fbf9f4','#14171c','#fbf9f4');
-    neo.position.set(cx+sg*(XW-3.2),roofY+1.45,cz); neo.castShadow=false; neo.renderOrder=5; neo.rotation.x=-Math.PI/2;
-    neo.material=new THREE.MeshBasicMaterial({map:neo.material.map,side:THREE.DoubleSide}); era(neo,2020,2026,'pop');
+    const old=bannerMesh('ARENA CORINTHIANS',15,3.4,'#fbf9f4','#14171c','#fbf9f4');
+    old.geometry.rotateX(-Math.PI/2);
+    old.position.set(cx+sg*(XW-3.2),roofY+1.42,cz);
+    old.rotation.y=sg<0?Math.PI/2:-Math.PI/2;
+    old.castShadow=false; old.renderOrder=5; old.userData.keepVisible=true;
+    old.material=new THREE.MeshBasicMaterial({map:old.material.map,side:THREE.DoubleSide});
+    era(old,2014,2019,'pop');
+    const neo=roofName();
+    neo.position.set(cx+sg*(XW-3.2),roofY+1.42,cz+(sg<0?11.5:-11.5));
+    neo.rotation.y=sg<0?0:Math.PI;   /* laje leste invertida, como na foto */
+    era(neo,2020,2026,'pop');
   }
   put(group,b); return {spots,norteSpots:norte};
 }
@@ -2474,6 +2513,17 @@ function buildMorumbi(){CUR='buildMorumbi';
   const spots=stadium(base,{cx:x,cz:z,rx:20,rz:16,tiers:8,wallH:7.6,
     wall:C.concreteL,tier:C.concrete,facade:0x8f9598,flood:true,pitchW:19.2,pitchD:12.4});
   reinforceStadiumPitch(base,x,z,19.2,12.4);
+  /* V61.5: assentos todos vermelhos inaugurados em 28/04/2013 (SPFC) —
+     anéis vermelhos sobre os degraus de concreto a partir de 2013 */
+  const morRed=layer(2013,2026), mrb=new GeoBatch();
+  for(let t=0;t<8;t++){
+    const r=1-(7-t)*.055, y=.55+t*(7.6/8);
+    mrb.add(new THREE.CylinderGeometry(20*r+.03,20*r+.03,7.6/8+.1,44,1,true),
+      t%2?0x9c1a24:0x8f1620,x,y+.02,z,0,0,0,1,1,16/20);
+    mrb.add(new THREE.RingGeometry(20*r-.97,20*r+.02,44),
+      t%2?0xb3202c:0xa81e29,x,y+7.6/16+.1,z,0,-Math.PI/2,0,1,16/20,1);
+  }
+  put(morRed,mrb);
   const morFacade=layer(1970,2026),mf=new GeoBatch();
   mf.add(new THREE.CylinderGeometry(21.8,21.8,.55,64,1,true),0x777f83,x,.65,z,0,0,0,1,1,16/21);
   for(let i=0;i<8;i++){
@@ -2542,6 +2592,36 @@ function buildMaracana(){CUR='buildMaracana';
   rn.add(new THREE.RingGeometry(21*.72,21*1.1,44),0xf6f3ec,x,9,z,0,-Math.PI/2,0,1,16.5/21,1);
   rn.add(new THREE.CylinderGeometry(21*1.1,21*1.1,.5,44,1,true),0xf6f3ec,x,8.75,z,0,0,0,1,1,16.5/21);
   put(roofNew,rn);
+  /* V61.5: cadeiras da reforma (reabertura abr/2013) — amarelo perto do
+     campo, azul-claro e branco misturados acima, assento a assento,
+     nunca blocos separados (Paulo, 28/12/2026) */
+  const marSeats=layer(2013,2026);
+  {
+    const tiers=8,per=120,total=tiers*per;
+    const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.66,.3,.52),
+      new THREE.MeshStandardMaterial({roughness:.85}),total);
+    const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),
+          V=new THREE.Vector3(),SC=new THREE.Vector3(1,1,1),COL=new THREE.Color();
+    const YEL=0xf2c230,BLU=0x7fb6d9,BLU2=0x5b9bc4,WHT=0xf4f1e8;
+    let idx=0;
+    for(let t=0;t<tiers;t++){
+      const r=1-(tiers-1-t)*.055, y=.55+t*(7.2/tiers)+7.2/tiers/2+.22;
+      for(let i=0;i<per;i++){
+        const a=i/per*Math.PI*2+(t%2)*.026;
+        const px=x+Math.cos(a)*(21*r-.5), pz=z+Math.sin(a)*(16.5*r-.42);
+        E.set(0,-a+Math.PI/2,0); Q.setFromEuler(E); V.set(px,y,pz);
+        M.compose(V,Q,SC); im.setMatrixAt(idx,M);
+        const h=((i*2654435761)^(t*40503))>>>0, u=(h%1000)/1000;
+        const pY=t<2?.72:(t<5?.34:.14), pB=t<2?.16:(t<5?.44:.58);
+        COL.set(u<pY?YEL:(u<pY+pB?(h%3?BLU:BLU2):WHT));
+        im.setColorAt(idx,COL); idx++;
+      }
+    }
+    im.instanceMatrix.needsUpdate=true;
+    if(im.instanceColor)im.instanceColor.needsUpdate=true;
+    im.castShadow=false; im.receiveShadow=true;
+    marSeats.add(im);
+  }
   const sign=bannerMesh('MARACANÃ',10,1.3,'#2c3138','#f5eee0','#8f9598');
   sign.position.set(x,9.4,z-18.4); era(sign,1950,2026,'pop');
   const mkCrowd=(from,to,frac,arm,colors)=>{
@@ -2669,9 +2749,9 @@ function buildArena(){
     ab.cyl(x-15+i*5,0,z-27,.13,.16,3.2,0x555d63,6);
   }
     const signOld=bannerMesh('ARENA CORINTHIANS',12,1.35,'#14171c','#f5eee0');
-  signOld.position.set(x,7.6,z-19.1); era(signOld,2014,2019,'pop');
+  signOld.position.set(x,7.6,z-19.1); signOld.userData.keepVisible=true; era(signOld,2014,2019,'pop');
   const signNew=bannerMesh('NEO QUÍMICA ARENA',12,1.35,'#14171c','#e8c36f');
-  signNew.position.set(x,7.6,z-19.1); era(signNew,2020,2026,'pop');
+  signNew.position.set(x,7.6,z-19.1); signNew.userData.keepVisible=true; era(signNew,2020,2026,'pop');
   const copa=bannerMesh('COPA DO MUNDO 2014 · ABERTURA',13,1.5,'#1d5c38','#ffffff','#e8c36f');
   copa.position.set(x,5.2,z+19.1); era(copa,2014,2014,'pop');
   /* Finaliza a geometria da Arena somente depois de montar fachada e cobertura. */
@@ -3623,9 +3703,13 @@ renderer.domElement.addEventListener('pointerup',e=>{
       g.opened?'A cobertura foi recolhida para revelar o espaço esportivo. A quadra e os elementos internos mudam conforme o período histórico selecionado. Clique novamente na área do telhado para fechar.':'Pavilhão coberto do Parque São Jorge. Clique no telhado para revelar a quadra e o conteúdo interno.');
   }else if(u.trophy){
     const tr=u.trophy; applyYear(tr.year);
-    flyTo(hits[0].object.getWorldPosition(new THREE.Vector3()).x,19.6-5.6,16,11);
-    const wp=hits[0].object.getWorldPosition(new THREE.Vector3());
-    highlight.position.set(wp.x,.22,wp.z); highlight.visible=true;
+    const venue=trophyVenue(tr);
+    if(venue){flyTo(venue.x,venue.z,venue.dist||34);
+      highlight.position.set(venue.x,.22,venue.z);}
+    else{flyTo(hits[0].object.getWorldPosition(new THREE.Vector3()).x,19.6-5.6,16,11);
+      const wp=hits[0].object.getWorldPosition(new THREE.Vector3());
+      highlight.position.set(wp.x,.22,wp.z);}
+    highlight.visible=true;
     showInfo(tr.year+' · TROFÉU · '+tr.category.toUpperCase(),tr.name,
       tr.campaign+'\n\nTÉCNICO: '+tr.coach+'.\nATLETAS: '+tr.athletes+'\nLOCAL DA DECISÃO: '+tr.place+'.');
   }else if(u.place){
@@ -8892,6 +8976,8 @@ function v61Relations(kind,ref){
          (t.athletes||'').includes(p.name.split(' ')[0]))
         add('person',p.id,p.name);
     for(const p of PRESIDENTS)if(v61InWin(p.win,t.year))add('president',p.id,p.name);
+    const venue=trophyVenue(t);
+    if(venue)add('place',venue.id,venue.name);
   }else if(kind==='place'){
     const pl=ref;
     for(const e of EVENTS)if(e.place===pl.id)add('event',e.id,e.year+' · '+e.title);
@@ -8925,7 +9011,10 @@ function v61Open(kind,id,push=true){
     const t=v61TrophyById(id); if(!t)return;
     const m=trophyMarkers.find(x=>x.userData.trophy&&x.userData.trophy.id===t.id);
     applyYear(t.year);
-    if(m){const wp=m.getWorldPosition(new THREE.Vector3());
+    const venue=trophyVenue(t);
+    if(venue){flyTo(venue.x,venue.z,venue.dist||34);
+      highlight.position.set(venue.x,.22,venue.z); highlight.visible=true;}
+    else if(m){const wp=m.getWorldPosition(new THREE.Vector3());
       flyTo(wp.x,wp.z,16,11); highlight.position.set(wp.x,.22,wp.z); highlight.visible=true;}
     showInfo(t.year+' · TROFÉU · '+t.category.toUpperCase(),t.name,
       (t.description||t.campaign)+'\n\nTÉCNICO: '+t.coach+'.\nATLETAS: '+t.athletes+
