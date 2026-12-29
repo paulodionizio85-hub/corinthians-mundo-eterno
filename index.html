@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/svg+xml" href="./icons/corinthians.svg"/>
 <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
-<title>Corinthians — Teu passado é uma bandeira, teu presente é uma lição — V61.6 Elenco</title>
+<title>Corinthians — Teu passado é uma bandeira, teu presente é uma lição — V61.7 Marcos</title>
 <style>
 :root{--ink:#f5f1e8;--gold:#d7ad58;--gold2:#e8c36f;--red:#c72b32;--panel:rgba(13,16,20,.92);--line:rgba(200,166,91,.55)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1352,7 +1352,7 @@ function trophyVenue(tr){
    joga no estádio da referência; sem referência, volta para casa.
    Paulista 2025 → Arena; Copa do Brasil 2025 → Maracanã. */
 let refVenue=null;
-const REF_STADIUMS=['arena','maracana','morumbi','pacaembu','japao'];
+const REF_STADIUMS=['arena','maracana','morumbi','pacaembu','japao','democracia']; /* V61.7: +democracia */
 function refHome(a){
   if(!a.homeOrig)a.homeOrig=[a.home[0],a.home[1]];
   if(refVenue&&a.mode==='active'&&!a.generic&&!a.sport&&
@@ -9022,7 +9022,7 @@ function v61Relations(kind,ref){
     for(const e of EVENTS)if(e.place===pl.id)add('event',e.id,e.year+' · '+e.title);
     for(const p of PLAYERS)if(p.place===pl.id)add('person',p.id,p.name);
   }
-  return out.filter(r=>r.label).slice(0,12);
+  return out.filter(r=>r.label).slice(0,40); /* V61.7: pool p/ filtro por título */
 }
 const v61History=[];
 let v61Current=null;
@@ -9629,6 +9629,296 @@ setInterval(()=>{
   }
 },260);
 window.__corinthians.toggleDiag=toggleDiag;
+
+/* ===== V61.7 Marcos — um marco por título (auditoria de Paulo) =====
+   Roda antes de build(): placas, seletor, conexões e inventário já
+   nascem sem duplicidade. Localiza cada marco por ano+título exatos
+   e falha alto se não achar exatamente um. */
+(function(){
+ const V617={removed:[],added:[],edited:[]};
+ function findEv(year,title){
+   const m=EVENTS.filter(e=>e.year===year&&e.title===title);
+   if(m.length!==1)throw new Error('V61.7 marco '+year+' "'+title+'" casou '+m.length+'x');
+   return m[0];
+ }
+ function removeEv(year,title){
+   const e=findEv(year,title);
+   EVENTS.splice(EVENTS.indexOf(e),1);
+   V617.removed.push(year+' '+title); return e;
+ }
+ function editEv(year,title,props){
+   const e=findEv(year,title); Object.assign(e,props);
+   V617.edited.push(year+' '+title+' -> '+e.title+' ['+e.place+']'); return e;
+ }
+ function addEv(o){
+   o.id=o.year+'-'+o.title.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+     .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+   EVENTS.push(o); V617.added.push(o.year+' '+o.title+' ['+o.place+']');
+ }
+
+ /* ── 1937–1939: tricampeonato de Teleco era um marco só ── */
+ editEv(1937,'O tricampeonato de Teleco',{title:'O Paulista de 1937: Teleco e o começo do tri',
+   text:'O Corinthians conquista o Paulista de 1937, primeiro ano do tricampeonato da era da profissionalização, com Teleco como grande artilheiro.'});
+ addEv({year:1938,title:'O Paulista de 1938: o bi de Teleco',place:'parque',level:2,category:'título',
+   text:'Bicampeonato paulista em 1938: o time de Teleco repete a conquista estadual e mantém o Corinthians no topo de São Paulo.'});
+ addEv({year:1939,title:'O Paulista de 1939: o tri de Teleco',place:'parque',level:2,category:'título',
+   text:'Em 1939 vem o terceiro Paulista seguido: o tricampeonato de Teleco se completa, com o artilheiro como símbolo da geração.'});
+
+ /* ── 1953: decisão em Caracas, fora do mundo; cena na casa da era ── */
+ editEv(1953,'Pequena Taça do Mundo em Caracas',{place:'pacaembu'});
+
+ /* ── 1954: IV Centenário combinava Paulista + Rio–São Paulo ── */
+ editEv(1954,'O IV Centenário',
+   {text:'No ano dos 400 anos de São Paulo, o esquadrão de Baltazar, Cláudio e Luizinho conquista o Paulista de 1954 no Pacaembu. O Ataque dos 100 Gols entra para a lenda.'});
+ addEv({year:1954,title:'O Rio–São Paulo de 1954',place:'pacaembu',level:2,category:'título',
+   text:'O Corinthians também vence o Torneio Rio–São Paulo de 1954, com vitória por 1 a 0 sobre o Palmeiras em São Paulo: a geração do IV Centenário fecha o ano com duas taças, cada uma com seu marco.'});
+
+ /* ── 1964–1966: natação tricampeã era um marco só ── */
+ editEv(1964,'Natação: tricampeão brasileiro',{title:'Natação: Troféu Brasil de 1964',
+   text:'O Corinthians conquista o Troféu Brasil de natação de 1964, no Parque São Jorge, abrindo a sequência de títulos nacionais do aquático alvinegro.'});
+ addEv({year:1965,title:'Natação: Troféu Brasil de 1965',place:'aquatico',level:2,category:'natação',
+   text:'Bicampeonato brasileiro de natação em 1965: o Troféu Brasil fica de novo com o Corinthians.'});
+ addEv({year:1966,title:'Natação: Troféu Brasil de 1966',place:'aquatico',level:2,category:'natação',
+   text:'Em 1966, o terceiro Troféu Brasil seguido de natação, decidido em Porto Alegre: o tricampeonato se completa longe de casa, e a cena fica no aquático do Parque.'});
+
+ /* ── 1965: basquete combinava Taça Brasil + Sul-Americano (+1966) ── */
+ editEv(1965,'A potência corinthiana no basquete',{title:'Basquete: Taça Brasil de 1965',
+   text:'O Corinthians conquista a Taça Brasil de basquete de 1965, com Wlamir Marques, Ubiratan, Rosa Branca e Edvar Simões: o país é alvinegro nas quadras.'});
+ addEv({year:1965,title:'Basquete: Sul-Americano de 1965',place:'ginasio',level:2,category:'basquete',
+   text:'No mesmo ano, o Corinthians de Wlamir Marques conquista o Campeonato Sul-Americano de Clubes de 1965: a América do Sul também é alvinegra.'});
+
+ /* ── 1966: combinado futebol+basquete vira quatro marcos ── */
+ editEv(1966,'Rio–São Paulo dividido e vice mundial no basquete',
+   {title:'O Rio–São Paulo de 1966, dividido',place:'pacaembu',category:'título',
+    text:'O Torneio Rio–São Paulo de 1966 termina com o título dividido por pontos corridos entre os clubes empatados no topo — entre eles o Corinthians, que volta a levantar a taça interestadual. A cena fica no Pacaembu, casa da era.'});
+ addEv({year:1966,title:'Basquete: Taça Brasil de 1966',place:'ginasio',level:2,category:'basquete',
+   text:'O basquete corinthiano repete a Taça Brasil em 1966, já com Amaury Pasos ao lado de Wlamir Marques.'});
+ addEv({year:1966,title:'Basquete: Sul-Americano de 1966',place:'ginasio',level:2,category:'basquete',
+   text:'Bicampeonato sul-americano de clubes em 1966: o Corinthians confirma a hegemonia continental nas quadras.'});
+ addEv({year:1966,title:'Basquete: vice mundial interclubes',place:'ginasio',level:3,category:'curiosidade',
+   text:'Em Madri, o Corinthians é vice-campeão do primeiro Mundial Interclubes de basquete, em 1966 — a geração de Wlamir Marques e Amaury Pasos entre as melhores do planeta.'});
+
+ /* ── 1982/1983: Democracia é marco de história; cada Paulista, o seu ── */
+ editEv(1982,'A Democracia Corinthiana',
+   {text:'Jogadores votam e decidem os rumos do clube, com Sócrates à frente, em plena luta pela redemocratização. É o movimento que mudaria o futebol brasileiro — os títulos da era têm marcos próprios, no Morumbi.'});
+ addEv({year:1982,title:'O Paulista de 1982: a Democracia campeã',place:'morumbi',level:1,category:'título',
+   text:'Final do Paulista de 1982 contra o São Paulo, no Morumbi: 1 a 0 na ida, gol de Sócrates, e 3 a 1 na volta, dois de Biro-Biro e um de Casagrande. A Democracia Corinthiana é campeã.'});
+ editEv(1983,'“Ganhar ou perder, mas sempre com democracia”',
+   {title:'O Paulista de 1983: “Ganhar ou perder, mas sempre com democracia”',place:'morumbi',category:'título'});
+
+ /* ── 2002: Rio–São Paulo escondido dentro da Copa ── */
+ editEv(2002,'A segunda Copa do Brasil',
+   {text:'Em 2002, sob o comando de Carlos Alberto Parreira, o Corinthians conquista sua segunda Copa do Brasil. Na decisão contra o Brasiliense, vence por 2 a 1 no Morumbi e empata por 1 a 1 no estádio Serejão, em Taguatinga — decisão fora do mundo, cena na casa da era. Entre os protagonistas da campanha estavam Dida, Fábio Luciano, Vampeta, Ricardinho, Deivid, Gil e Luizão.'});
+ addEv({year:2002,title:'O Rio–São Paulo de 2002',place:'morumbi',level:2,category:'título',
+   text:'O Corinthians de Parreira conquista o Torneio Rio–São Paulo de 2002, decidido no Morumbi: a última edição do torneio interestadual é alvinegra.'});
+
+ /* ── 2005: duplicata pura do Brasileiro ── */
+ removeEv(2005,'O tetra brasileiro da era MSI');
+
+ /* ── 2008: duplicata pura da reconstrução/Série B ── */
+ removeEv(2008,'A reconstrução');
+
+ /* ── 2009: “volta por cima” combinava Paulista + Copa ── */
+ editEv(2009,'A volta por cima',{title:'O Paulista de 2009: Ronaldo e o título invicto',
+   text:'Ronaldo Fenômeno chega, se recupera e conquista o Paulista de 2009 invicto, na decisão contra o Santos no Pacaembu. A reconstrução vira glória.'});
+ editEv(2009,'A terceira Copa do Brasil',
+   {text:'Em 2009, com Ronaldo Fenômeno, o Corinthians conquista sua terceira Copa do Brasil, na decisão contra o Internacional: 2 a 0 no Pacaembu e 2 a 2 no Beira-Rio, onde a taça foi levantada — fora do mundo, a cena fica na casa da era.'});
+
+ /* ── 2012: combinado América+mundo duplicava os dois marcos ── */
+ removeEv(2012,'A América e o mundo');
+ editEv(2012,'O bicampeonato mundial no Japão',
+   {text:'Meses depois da América, no Japão: gol de Paolo Guerrero, defesas de Cássio e vitória sobre o Chelsea em Yokohama. O Corinthians é bicampeão mundial.'});
+
+ /* ── 2014: duplicata pura da inauguração ── */
+ removeEv(2014,'A nova casa e a abertura da Copa');
+
+ /* ── 2015: duplicata pura do Brasileiro ── */
+ removeEv(2015,'O hexa');
+ editEv(2015,'O hexacampeonato brasileiro',
+   {text:'Com Tite, o Corinthians conquista o sexto Campeonato Brasileiro em 2015 — o hexa. Renato Augusto, Jadson, Elias, Gil, Cássio e companhia formam uma equipe de grande regularidade, que encanta o país.'});
+
+ /* ── 2016: Copa das Brabas decidida em Osasco; LNF sem marco ── */
+ editEv(2016,'Copa do Brasil das Brabas',
+   {text:'Na retomada do futebol feminino, o Corinthians/Audax vence o São José e conquista a Copa do Brasil de 2016: 2 a 2 na ida e 3 a 1 na volta, no estádio José Liberatti, em Osasco — fora do mundo, a cena das Brabas fica no Parque São Jorge.'});
+ addEv({year:2016,title:'Futsal: a Liga Nacional de 2016',place:'ginasio',level:2,category:'futsal',
+   text:'O Corinthians conquista a Liga Nacional de Futsal de 2016, título inédito da modalidade no clube, com Deives Moraes como referência da geração.'});
+
+ /* ── 2017: hepta duplicado; Paulista e Libertadores escondidos ── */
+ editEv(2017,'A primeira grande temporada das Brabas',{title:'A Libertadores feminina de 2017'});
+ removeEv(2017,'O hepta');
+ removeEv(2017,'O hepta e a temporada das Brabas');
+ addEv({year:2017,title:'O Paulista de 2017',place:'arena',level:1,category:'título',
+   text:'O Corinthians de Fábio Carille conquista o Paulista de 2017, na decisão contra a Ponte Preta na Arena Corinthians: o primeiro título da era Carille.'});
+ addEv({year:2017,title:'O heptacampeonato brasileiro',place:'arena',level:1,category:'título',
+   text:'Com Jô artilheiro, o Corinthians conquista o Campeonato Brasileiro de 2017: heptacampeão nacional, com organização defensiva e força coletiva sob Fábio Carille.'});
+
+ /* ── 2019: Libertadores + Paulista das Brabas combinados ── */
+ editEv(2019,'Libertadores e Paulista das Brabas',{title:'A Libertadores feminina de 2019',
+   text:'As Brabas vencem a Ferroviária por 2 a 0 na final da Libertadores feminina de 2019, em Quito — decisão fora do mundo, cena no Parque São Jorge, já com departamento próprio.'});
+ addEv({year:2019,title:'O Paulista feminino de 2019',place:'parque',level:2,category:'futebol feminino',
+   text:'As Brabas vencem o São Paulo na final do Paulista feminino de 2019 e levantam a taça estadual.'});
+
+ /* ── 2021: tríplice coroa combinada ── */
+ editEv(2021,'A tríplice coroa das Brabas',{title:'O Brasileiro feminino de 2021',
+   text:'As Brabas de Arthur Elias conquistam o Campeonato Brasileiro feminino de 2021, confirmando a hegemonia nacional da geração.'});
+ addEv({year:2021,title:'A Libertadores feminina de 2021',place:'parque',level:2,category:'futebol feminino',
+   text:'Em Montevidéu, as Brabas vencem o Santa Fe por 2 a 0 e conquistam a Libertadores feminina de 2021 — decisão fora do mundo, cena no Parque São Jorge.'});
+ addEv({year:2021,title:'O Paulista feminino de 2021',place:'parque',level:2,category:'futebol feminino',
+   text:'As Brabas conquistam o Paulista feminino de 2021 e fecham a temporada perfeita de Arthur Elias: três taças no ano, cada uma com seu marco.'});
+
+ /* ── 2023: quatro títulos combinados ── */
+ editEv(2023,'Quatro títulos das Brabas',{title:'A Supercopa feminina de 2023',
+   text:'As Brabas goleiam o Flamengo por 4 a 1 na Neo Química Arena e conquistam a Supercopa do Brasil feminina de 2023, com dois gols de Tamires e dois de Millene. A cena do elenco fica no Parque São Jorge, casa das Brabas no mundo.'});
+ addEv({year:2023,title:'O Brasileiro feminino de 2023',place:'parque',level:2,category:'futebol feminino',
+   text:'As Brabas conquistam o Campeonato Brasileiro feminino de 2023, mantendo a hegemonia nacional.'});
+ addEv({year:2023,title:'A Libertadores feminina de 2023',place:'parque',level:2,category:'futebol feminino',
+   text:'Em Cali, as Brabas vencem o Palmeiras por 1 a 0 e conquistam a Libertadores feminina de 2023 — decisão fora do mundo, cena no Parque São Jorge.'});
+ addEv({year:2023,title:'O Paulista feminino de 2023',place:'parque',level:2,category:'futebol feminino',
+   text:'As Brabas conquistam o Paulista feminino de 2023, no ano da despedida de Arthur Elias para a Seleção: quatro finais, quatro taças, cada uma com seu marco.'});
+
+ /* ── 2025 Brabas: Brasileiro + Libertadores combinados ── */
+ editEv(2025,'Heptacampeonato e sexta Libertadores feminina',{title:'O heptacampeonato brasileiro feminino',
+   text:'Em 2025, as Brabas conquistam o sétimo Campeonato Brasileiro feminino do clube: heptacampeãs nacionais.'});
+ addEv({year:2025,title:'A Libertadores feminina de 2025',place:'parque',level:1,category:'futebol feminino',
+   text:'As Brabas conquistam a sexta Libertadores feminina do clube em 2025, em sede neutra na América do Sul — decisão fora do mundo, cena no Parque São Jorge.'});
+
+ /* ── 2025 masculino: o caso de Paulo ── */
+ removeEv(2025,'Paulista e Copa do Brasil');
+ addEv({year:2025,title:'O Paulista de 2025',place:'arena',level:1,category:'título',
+   text:'O Corinthians conquista o 31º Paulista em 2025, contra o Palmeiras na Neo Química Arena, com pênalti defendido por Hugo Souza na decisão. Os jogadores ficam na Arena: foi aqui que a taça foi levantada.'});
+ editEv(2025,'A quarta Copa do Brasil',
+   {text:'Em 2025, o Corinthians conquista sua quarta Copa do Brasil vencendo o Vasco por 2 a 1 no Maracanã, gols de Yuri Alberto e Memphis Depay, com Dorival Júnior no comando. Os jogadores vão ao Maracanã: foi lá que o título foi conquistado.'});
+
+ /* ── 2026: duplicata pura da Supercopa ── */
+ removeEv(2026,'A Supercopa Rei de 2026');
+
+ /* ── titleKey: ano|nome do troféu, um marco por título ── */
+ const TITLE_KEYS={
+  '1914|O primeiro título':'1914|Paulista',
+  '1937|O Paulista de 1937: Teleco e o começo do tri':'1937|Paulista',
+  '1938|O Paulista de 1938: o bi de Teleco':'1938|Paulista',
+  '1939|O Paulista de 1939: o tri de Teleco':'1939|Paulista',
+  '1941|Campeão paulista de 1941':'1941|Paulista',
+  '1951|O Ataque dos 100 Gols':'1951|Paulista',
+  '1953|Pequena Taça do Mundo em Caracas':'1953|Pequena Taça do Mundo',
+  '1954|O IV Centenário':'1954|Paulista',
+  '1954|O Rio–São Paulo de 1954':'1954|Rio–São Paulo',
+  '1964|Natação: Troféu Brasil de 1964':'1964|Natação · Troféu Brasil',
+  '1965|Basquete: Taça Brasil de 1965':'1965|Basquete · Taça Brasil',
+  '1965|Basquete: Sul-Americano de 1965':'1965|Basquete · Sul-Americano',
+  '1965|Natação: Troféu Brasil de 1965':'1965|Natação · Troféu Brasil',
+  '1966|O Rio–São Paulo de 1966, dividido':'1966|Rio–São Paulo',
+  '1966|Basquete: Taça Brasil de 1966':'1966|Basquete · Taça Brasil',
+  '1966|Basquete: Sul-Americano de 1966':'1966|Basquete · Sul-Americano',
+  '1966|Natação: Troféu Brasil de 1966':'1966|Natação · Troféu Brasil',
+  '1977|A libertação':'1977|Paulista',
+  '1979|Campeão paulista de 1979':'1979|Paulista',
+  '1982|O Paulista de 1982: a Democracia campeã':'1982|Paulista',
+  '1983|O Paulista de 1983: “Ganhar ou perder, mas sempre com democracia”':'1983|Paulista',
+  '1988|Viola e o Paulista de 1988':'1988|Paulista',
+  '1990|O primeiro Brasileiro':'1990|Brasileiro',
+  '1991|A primeira Supercopa':'1991|Supercopa',
+  '1995|A primeira Copa do Brasil':'1995|Copa do Brasil',
+  '1998|O bicampeonato brasileiro':'1998|Brasileiro',
+  '1999|O tricampeonato brasileiro':'1999|Brasileiro',
+  '2000|O primeiro Mundial':'2000|Mundial FIFA',
+  '2002|A segunda Copa do Brasil':'2002|Copa do Brasil',
+  '2002|O Rio–São Paulo de 2002':'2002|Rio–São Paulo',
+  '2003|O Paulista de Geninho contra o São Paulo':'2003|Paulista',
+  '2005|O tetracampeonato e a era MSI':'2005|Brasileiro',
+  '2008|A reconstrução: campeão da Série B':'2008|Série B',
+  '2009|O Paulista de 2009: Ronaldo e o título invicto':'2009|Paulista',
+  '2009|A terceira Copa do Brasil':'2009|Copa do Brasil',
+  '2011|O quinto Brasileiro':'2011|Brasileiro',
+  '2012|A Libertadores invicta':'2012|Libertadores',
+  '2012|O bicampeonato mundial no Japão':'2012|Mundial FIFA',
+  '2013|A Recopa Sul-Americana':'2013|Recopa',
+  '2015|O hexacampeonato brasileiro':'2015|Brasileiro',
+  '2016|Copa do Brasil das Brabas':'2016|Copa do Brasil feminino',
+  '2016|Futsal: a Liga Nacional de 2016':'2016|Futsal · Liga Nacional',
+  '2017|A Libertadores feminina de 2017':'2017|Libertadores feminino',
+  '2017|O Paulista de 2017':'2017|Paulista',
+  '2017|O heptacampeonato brasileiro':'2017|Brasileiro',
+  '2017|Vôlei: Corinthians/Guarulhos':'2017|Vôlei · Taça Ouro',
+  '2018|Primeiro Brasileirão das Brabas':'2018|Brasileiro feminino',
+  '2018|Basquete: Liga Ouro e retorno ao NBB':'2018|Basquete · Liga Ouro',
+  '2018|Paulista nos pênaltis na casa do Palmeiras':'2018|Paulista',
+  '2019|A Libertadores feminina de 2019':'2019|Libertadores feminino',
+  '2019|O Paulista feminino de 2019':'2019|Paulista feminino',
+  '2019|O tricampeonato paulista de Carille':'2019|Paulista',
+  '2021|O Brasileiro feminino de 2021':'2021|Brasileiro feminino',
+  '2021|A Libertadores feminina de 2021':'2021|Libertadores feminino',
+  '2021|O Paulista feminino de 2021':'2021|Paulista feminino',
+  '2022|O bicampeonato da Liga Nacional de Futsal':'2022|Futsal · Liga Nacional',
+  '2023|A Supercopa feminina de 2023':'2023|Supercopa feminino',
+  '2023|O Brasileiro feminino de 2023':'2023|Brasileiro feminino',
+  '2023|A Libertadores feminina de 2023':'2023|Libertadores feminino',
+  '2023|O Paulista feminino de 2023':'2023|Paulista feminino',
+  '2025|O heptacampeonato brasileiro feminino':'2025|Brasileiro feminino',
+  '2025|A Libertadores feminina de 2025':'2025|Libertadores feminino',
+  '2025|O Paulista de 2025':'2025|Paulista',
+  '2025|A quarta Copa do Brasil':'2025|Copa do Brasil',
+  '2026|Supercopa em Brasília':'2026|Supercopa'
+ };
+ for(const k of Object.keys(TITLE_KEYS)){
+   const i=k.indexOf('|');
+   findEv(+k.slice(0,i),k.slice(i+1)).titleKey=TITLE_KEYS[k];
+ }
+
+ /* fichas de honra: só no marco do próprio título; cláusulas que
+    reivindicavam título alheio saem do texto da ficha */
+ HONOR_DETAILS['2002'].campaign=HONOR_DETAILS['2002'].campaign.replace(' Na mesma temporada, o clube também venceu o Torneio Rio–São Paulo.','');
+ HONOR_DETAILS['2009'].campaign=HONOR_DETAILS['2009'].campaign.replace(' A Copa do Brasil veio junto do Paulista invicto.','');
+ HONOR_DETAILS['2017'].campaign=HONOR_DETAILS['2017'].campaign.replace('conquistou o Paulista e o Brasileiro no mesmo ano','conquistou o Brasileiro');
+ const _honorKeyFor=honorKeyFor;
+ honorKeyFor=function(ev){
+   if(ev.titleKey){
+     const map={'1990|Brasileiro':'1990','1995|Copa do Brasil':'1995','1998|Brasileiro':'1998',
+       '1999|Brasileiro':'1999','2002|Copa do Brasil':'2002','2005|Brasileiro':'2005',
+       '2009|Copa do Brasil':'2009','2011|Brasileiro':'2011','2015|Brasileiro':'2015',
+       '2017|Brasileiro':'2017','2025|Copa do Brasil':'2025'};
+     return map[ev.titleKey]||null;
+   }
+   if([1990,1998,1999,2005,2011].includes(ev.year))return null;
+   return _honorKeyFor(ev);
+ };
+
+ /* conexões: marco de título só liga ao troféu do mesmo título, e
+    troféu só liga ao marco do mesmo título */
+ const _v61Relations=v61Relations;
+ v61Relations=function(kind,ref){
+   const items=_v61Relations(kind,ref);
+   if(kind==='event'&&ref.titleKey){
+     const name=ref.titleKey.split('|')[1];
+     return items.filter(it=>it.kind!=='trophy'||it.label==='🏆 '+name+' '+ref.year);
+   }
+   if(kind==='trophy'){
+     const key=ref.year+'|'+ref.name;
+     const marco=EVENTS.find(e=>e.titleKey===key);
+     if(marco)return items.filter(it=>it.kind!=='event'||it.label===marco.year+' · '+marco.title);
+     return items.filter(it=>it.kind!=='event'||!(EVENTS.find(e=>e.year+' · '+e.title===it.label)||{}).titleKey);
+   }
+   return items.slice(0,12);
+ };
+ V61.relations=v61Relations;
+
+ /* auditoria em runtime: zero duplicidade, provado */
+ const seen={},dups=[];
+ EVENTS.forEach(e=>{ if(!e.titleKey)return;
+   if(seen[e.titleKey])dups.push(e.titleKey); seen[e.titleKey]=e.title; });
+ const tseen={},tdups=[];
+ ALL_TROPHIES.forEach(t=>{ const k=t.year+'|'+t.name;
+   if(tseen[k])tdups.push(k); tseen[k]=1; });
+ const semTrofeu=Object.keys(seen).filter(k=>!tseen[k]);
+ const exact={},exactDups=[];
+ EVENTS.forEach(e=>{ const k=e.year+'|'+e.title;
+   if(exact[k])exactDups.push(k); exact[k]=1; });
+ window.__v617={relations:v61Relations,removed:V617.removed,added:V617.added,edited:V617.edited,
+   totalEvents:EVENTS.length,titleMarcos:Object.keys(seen).length,
+   titleDups:dups,trophyDups:tdups,exactDups:exactDups,semTrofeu:semTrofeu};
+ if(dups.length||tdups.length||exactDups.length)
+   console.error('V61.7 duplicidades restantes',dups,tdups,exactDups);
+})();
 
 build();
 animate();
