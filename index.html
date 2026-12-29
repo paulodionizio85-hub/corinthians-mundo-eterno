@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest"/>
 <link rel="icon" type="image/svg+xml" href="./icons/corinthians.svg"/>
 <link rel="apple-touch-icon" href="./icons/icon-192.png"/>
-<title>Corinthians — Teu passado é uma bandeira, teu presente é uma lição — V61.5 Arena</title>
+<title>Corinthians — Teu passado é uma bandeira, teu presente é uma lição — V61.6 Elenco</title>
 <style>
 :root{--ink:#f5f1e8;--gold:#d7ad58;--gold2:#e8c36f;--red:#c72b32;--panel:rgba(13,16,20,.92);--line:rgba(200,166,91,.55)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1347,6 +1347,36 @@ function trophyVenue(tr){
   if(/Fazendinha|Parque São Jorge/.test(p))return placeById.parque;
   return null;
 }
+/* V61.6: referência selecionada (evento/placa/troféu) — o elenco
+   nomeado masculino ativo no ano, com casa num estádio do mundo,
+   joga no estádio da referência; sem referência, volta para casa.
+   Paulista 2025 → Arena; Copa do Brasil 2025 → Maracanã. */
+let refVenue=null;
+const REF_STADIUMS=['arena','maracana','morumbi','pacaembu','japao'];
+function refHome(a){
+  if(!a.homeOrig)a.homeOrig=[a.home[0],a.home[1]];
+  if(refVenue&&a.mode==='active'&&!a.generic&&!a.sport&&
+     (a.kind==='player'||a.kind==='coach')&&a.d.gender!=='female'&&
+     (a.d.modality||'futebol masculino')==='futebol masculino'&&
+     REF_STADIUMS.includes(a.d.place)&&REF_STADIUMS.includes(refVenue.place)&&
+     a.d.place!==refVenue.place&&inWindows(a.d.win,refVenue.year)){
+    const from=placeById[a.d.place],to=placeById[refVenue.place];
+    return [to.x+clamp(a.homeOrig[0]-from.x,-8,8),
+            to.z+clamp(a.homeOrig[1]-from.z,-6,6)];
+  }
+  return a.homeOrig;
+}
+function setRefVenue(year,place){
+  refVenue=(year&&place&&REF_STADIUMS.includes(place))?{year,place}:null;
+  for(const a of agents)setAgentMode(a,currentYear);
+}
+function agentWorldPos(d){
+  const a=agents.find(x=>!x.generic&&(x.d===d||(d.id&&x.d.id===d.id)));
+  if(a&&a.mode==='active')
+    return [a.holder.position.x+a.pos.x,a.holder.position.z+a.pos.y];
+  const pl=placeById[d.place]||placeById.parque;
+  return [pl.x+(d.off?d.off[0]:0),pl.z+(d.off?d.off[1]:0)];
+}
 function honorKeyFor(ev){
  const t=ev.title.toLowerCase();
  if(ev.year===1990)return '1990'; if(ev.year===1995&&t.includes('copa'))return '1995';
@@ -1372,8 +1402,8 @@ function showHonorInfo(ev){
  const heading=document.createElement('div'); heading.textContent='ABRIR BIOGRAFIAS'; wrap.appendChild(heading);
  const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);wrap.appendChild(b)};
  const coach=COACHES.find(x=>x.id===d.coach);
- if(coach)add('Técnico: '+coach.name,()=>{const target=(key==='2011'||key==='2002'||key==='2005')?'pacaembu':coach.place;const pl=placeById[target];applyYear(+key||coach.win[0][0]);flyTo(pl.x+(coach.off?.[0]||0),pl.z+(coach.off?.[1]||0),17,11);showInfo(periodLabel(coach.win)+' · TÉCNICO',coach.name,coach.bio)});
- for(const id of d.players){const player=PLAYERS.find(x=>x.id===id);if(!player)continue;add(player.name,()=>{const target=(key==='2011'||key==='2002'||key==='2005')?'pacaembu':player.place;const pl=placeById[target];applyYear(+key||player.win[0][0]);flyTo(pl.x+(player.off?.[0]||0),pl.z+(player.off?.[1]||0),17,11);showInfo(periodLabel(player.win)+' · JOGADOR',player.name,player.bio)});}
+ if(coach)add('Técnico: '+coach.name,()=>{applyYear(+key||coach.win[0][0]);const wp=(key==='2011'||key==='2002'||key==='2005')?[placeById.pacaembu.x+(coach.off?.[0]||0),placeById.pacaembu.z+(coach.off?.[1]||0)]:agentWorldPos(coach);flyTo(wp[0],wp[1],17,11);showInfo(periodLabel(coach.win)+' · TÉCNICO',coach.name,coach.bio)});
+ for(const id of d.players){const player=PLAYERS.find(x=>x.id===id);if(!player)continue;add(player.name,()=>{applyYear(+key||player.win[0][0]);const wp=(key==='2011'||key==='2002'||key==='2005')?[placeById.pacaembu.x+(player.off?.[0]||0),placeById.pacaembu.z+(player.off?.[1]||0)]:agentWorldPos(player);flyTo(wp[0],wp[1],17,11);showInfo(periodLabel(player.win)+' · JOGADOR',player.name,player.bio)});}
  src.appendChild(wrap);
 }
 /* títulos principais para a Avenida das Conquistas (troféus que surgem) */
@@ -3052,11 +3082,17 @@ function setAgentMode(agent,year){
   else if(year>win[win.length-1][1])
     mode=(agent.generic||agent.kind==='president'||agent.d.noStatue||(agent.kind==='founder'&&year<1928))?'hidden':'statue';
   else mode='hidden'; /* antes da estreia ou entre passagens: ausente */
+  if(agent.refOnly&&!(refVenue&&refVenue.place===agent.refOnly&&refVenue.year===year))
+    mode='hidden'; /* V61.6: cena esportiva só sob a referência dela */
+  if(agent.sport&&REF_STADIUMS.includes(agent.sport)&&refVenue&&
+     refVenue.year===year&&refVenue.place!==agent.sport)
+    mode='hidden'; /* V61.6: estádio de origem sem elenco fantasma */
   agent.mode=mode;
   agent.active.visible=mode==='active';
   agent.statue.visible=mode==='statue';
   agent.tag.visible=mode!=='hidden'&&!agent.generic;
   agent.hit.visible=mode!=='hidden';
+  agent.home=mode==='active'?refHome(agent):(agent.homeOrig||agent.home);
   const base=mode==='statue'?agent.memorialHome:agent.home;
   agent.holder.position.set(base[0],(agent.gymTag&&mode==='active')?.26:0,base[1]); /* V61.3: pés no topo da quadra */
   if(mode==='statue'){
@@ -3428,6 +3464,7 @@ function setPlates(v){
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#platesBtn,#walkPlates'))setPlates(!platesHidden)});
 function applyYear(y,{snap=false}={}){
   currentYear=clamp(Math.round(y),1910,2026); updateArrows();
+  if(refVenue&&currentYear!==refVenue.year)refVenue=null; /* V61.6 */
   $('#time').value=String(currentYear);
   if($('#yearJump'))$('#yearJump').value=String(currentYear);
   // Seleciona o acontecimento cronologicamente mais recente, não o último
@@ -3471,16 +3508,17 @@ function populateMenus(){
     });
   };
   fill('#list-locations',PLACES.map(p=>({label:p.name,sub:'ano de referência: '+p.year,
-    onClick:()=>{applyYear(p.year);flyTo(p.x,p.z,p.dist);
+    onClick:()=>{applyYear(p.year);setRefVenue(null,null);flyTo(p.x,p.z,p.dist);
       highlight.position.set(p.x,.22,p.z);highlight.visible=true;
       showInfo(p.year+' · LOCAL',p.name,p.desc);
       if(navDrawer())collapseNav(true)}})));
   const personItems=(list,kind)=>list.map(d=>{
     const pl=placeById[d.place];
-    const rep=REP_YEAR[d.id]??d.win[0][0];
+    const rep=(refVenue&&inWindows(d.win,refVenue.year))?refVenue.year
+      :(REP_YEAR[d.id]??d.win[0][0]);
     return{label:d.name,sub:periodLabel(d.win)+' · '+(d.modality||'')+' · '+pl.name.split(' —')[0],
-      onClick:()=>{applyYear(rep);flyTo(pl.x+(d.off?d.off[0]:0),pl.z+(d.off?d.off[1]:0),17,11);
-        highlight.position.set(pl.x+(d.off?d.off[0]:0),.22,pl.z+(d.off?d.off[1]:0));
+      onClick:()=>{applyYear(rep);const wp=agentWorldPos(d);flyTo(wp[0],wp[1],17,11);
+        highlight.position.set(wp[0],.22,wp[1]);
         highlight.visible=true;
         showInfo(periodLabel(d.win)+' · '+(kind==='player'?'JOGADOR':'TÉCNICO'),d.name,d.bio);
         if(navDrawer())collapseNav(true)}};
@@ -3570,7 +3608,7 @@ updateArrows();
 function selectHistoricalEvent(ev){
   if(!ev)return;
   closeEventPicker();
-  applyYear(ev.year);
+  applyYear(ev.year); setRefVenue(ev.year,ev.place); /* V61.6: elenco segue */
   const pl=placeById[ev.place]||placeById.parque;
   const fx=ev.focus?ev.focus[0]:(ev.year===1969&&/Gaviões/i.test(ev.title)?pl.x:pl.x);
   const fz=ev.focus?ev.focus[1]:(ev.year===1969&&/Gaviões/i.test(ev.title)?pl.z+15.6:pl.z);
@@ -3704,6 +3742,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   }else if(u.trophy){
     const tr=u.trophy; applyYear(tr.year);
     const venue=trophyVenue(tr);
+    setRefVenue(tr.year,venue?venue.id:null); /* V61.6 */
     if(venue){flyTo(venue.x,venue.z,venue.dist||34);
       highlight.position.set(venue.x,.22,venue.z);}
     else{flyTo(hits[0].object.getWorldPosition(new THREE.Vector3()).x,19.6-5.6,16,11);
@@ -3713,13 +3752,13 @@ renderer.domElement.addEventListener('pointerup',e=>{
     showInfo(tr.year+' · TROFÉU · '+tr.category.toUpperCase(),tr.name,
       tr.campaign+'\n\nTÉCNICO: '+tr.coach+'.\nATLETAS: '+tr.athletes+'\nLOCAL DA DECISÃO: '+tr.place+'.');
   }else if(u.place){
-    const pl=u.place; applyYear(pl.year); flyTo(pl.x,pl.z,pl.dist);
+    const pl=u.place; applyYear(pl.year); setRefVenue(null,null); flyTo(pl.x,pl.z,pl.dist);
     highlight.position.set(pl.x,.22,pl.z); highlight.visible=true;
     showInfo(pl.year+' · LOCAL',pl.name,pl.desc);
     if(navDrawer())collapseNav(true);
   }else if(u.event){
     const pl=placeById[u.event.place];
-    applyYear(u.event.year);
+    applyYear(u.event.year); setRefVenue(u.event.year,u.event.place); /* V61.6 */
     if(u.event.year===1969 && /Gaviões/i.test(u.event.title)){
       flyTo(pl.x,pl.z+15.6,25,18,{targetY:2.5,dx:.08,dz:1});
       highlight.position.set(pl.x,.22,pl.z+15.6);
@@ -4031,7 +4070,7 @@ window.__corinthians={
   clickPlaque:year=>{
     const p=plaques.find(q=>q.ev.year===year); if(!p)return false;
     const pl=placeById[p.ev.place];
-    applyYear(p.ev.year); flyTo(pl.x,pl.z,pl.dist);
+    applyYear(p.ev.year); setRefVenue(p.ev.year,p.ev.place); flyTo(pl.x,pl.z,pl.dist);
     if(honorKeyFor(p.ev))showHonorInfo(p.ev);else showInfo(p.ev.year+' · MARCO',p.ev.title,p.ev.text); return true;
   },
   stepAgents:(seconds)=>{for(let t=0;t<seconds;t+=.05)updateAgents(t,.05)},
@@ -8992,10 +9031,11 @@ function v61Open(kind,id,push=true){
   v61Current={kind,id};
   if(kind==='person'||kind==='coach'){
     const d=kind==='person'?v61Person(id):v61Coach(id); if(!d)return;
-    const pl=placeById[d.place]||placeById.parque;
-    const rep=(typeof REP_YEAR!=='undefined'&&REP_YEAR[d.id])??d.win[0][0];
-    applyYear(rep); flyTo(pl.x+(d.off?d.off[0]:0),pl.z+(d.off?d.off[1]:0),17,11);
-    highlight.position.set(pl.x+(d.off?d.off[0]:0),.22,pl.z+(d.off?d.off[1]:0));
+    const rep=(refVenue&&v61InWin(d.win,refVenue.year))?refVenue.year
+      :((typeof REP_YEAR!=='undefined'&&REP_YEAR[d.id])??d.win[0][0]);
+    applyYear(rep); const wp=agentWorldPos(d); /* V61.6: onde ele estiver */
+    flyTo(wp[0],wp[1],17,11);
+    highlight.position.set(wp[0],.22,wp[1]);
     highlight.visible=true;
     showInfo(periodLabel(d.win)+' · '+(d.category||kind).toUpperCase()+
       (d.position?' · '+d.position:''),d.name,d.bio);
@@ -9012,6 +9052,7 @@ function v61Open(kind,id,push=true){
     const m=trophyMarkers.find(x=>x.userData.trophy&&x.userData.trophy.id===t.id);
     applyYear(t.year);
     const venue=trophyVenue(t);
+    setRefVenue(t.year,venue?venue.id:null); /* V61.6 */
     if(venue){flyTo(venue.x,venue.z,venue.dist||34);
       highlight.position.set(venue.x,.22,venue.z); highlight.visible=true;}
     else if(m){const wp=m.getWorldPosition(new THREE.Vector3());
@@ -9021,7 +9062,7 @@ function v61Open(kind,id,push=true){
       '\nLOCAL DA DECISÃO: '+t.place+'.');
   }else if(kind==='place'){
     const pl=placeById[id]; if(!pl)return;
-    applyYear(pl.year); flyTo(pl.x,pl.z,pl.dist);
+    applyYear(pl.year); setRefVenue(null,null); flyTo(pl.x,pl.z,pl.dist);
     highlight.position.set(pl.x,.22,pl.z); highlight.visible=true;
     showInfo(pl.year+' · LOCAL',pl.name,pl.desc);
   }
@@ -9240,6 +9281,7 @@ const V61_SPORT_SCENES=[
   {id:'pacaembu',cx:-86,cz:44,win:[[1940,2012]],gender:'male',kit:null},
   {id:'morumbi',cx:6,cz:46,win:[[1960,2026]],gender:'male',kit:null},
   {id:'arena',cx:58,cz:-40,win:[[2014,2026]],gender:'male',kit:null},
+  {id:'maracana',cx:66,cz:44,win:[[2013,2026]],gender:'male',kit:null,refOnly:'maracana'},
   {id:'democracia',cx:-38,cz:48,win:[[1981,1985]],gender:'male',kit:null},
   {id:'lenheiro',cx:-60,cz:-48,win:[[1910,1927]],gender:'male',kit:'cream'}
 ];
@@ -9294,7 +9336,7 @@ const V61_SPORT_SCENES=[
         hairStyle:sc.gender==='female'?pick(['bun','bun','long']):pick(['short','short','afro','bald']),
         height:sc.gender==='female'?rr(1.62,1.78):rr(1.70,1.90),num:String(2+i*3)};
       const a=makeAgent(d,'player',[sc.cx,sc.cz],1,'train');
-      a.generic=true; a.sport=sc.id; a.keys=keys; a.tag.visible=false; a.hit.visible=false;
+      a.generic=true; a.sport=sc.id; a.refOnly=sc.refOnly||null; a.keys=keys; a.tag.visible=false; a.hit.visible=false;
       const ix=clickables.indexOf(a.hit); if(ix>=0)clickables.splice(ix,1);
       a.pos.set(keys[0][1],keys[0][2]); a.speed=1.55;
       return a;
@@ -9303,7 +9345,10 @@ const V61_SPORT_SCENES=[
   }
   V61.updateSport=function(t,dt){
     for(const sc of V61.sportScenes){
-      const active=v61InWin(sc.win,currentYear);
+      const active=v61InWin(sc.win,currentYear)&&
+        (!sc.refOnly||(refVenue&&refVenue.place===sc.refOnly&&refVenue.year===currentYear))&&
+        (!refVenue||refVenue.year!==currentYear||sc.id===refVenue.place||
+         !REF_STADIUMS.includes(sc.id)); /* V61.6: origem sem fantasma */
       sc.ball.visible=active;
       if(!active)continue;
       const dCam=Math.hypot(camera.position.x-sc.cx,camera.position.z-sc.cz);
